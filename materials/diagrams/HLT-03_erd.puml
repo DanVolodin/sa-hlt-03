@@ -1,0 +1,55 @@
+@startuml HLT-03_erd
+skinparam dpi 140
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam linetype ortho
+skinparam nodesep 45
+skinparam ranksep 45
+hide circle
+title HLT-03 · ERD публикации результатов
+
+entity "Пациент" as Patient {
+  * id : UUID <<PK>>
+  --
+  * full_name : VARCHAR(200)
+  * birth_date : DATE
+  * phone : VARCHAR(20)
+}
+entity "Исследование" as Study {
+  * id : UUID <<PK>>
+  --
+  * patient_id : UUID <<FK>>
+  * name : VARCHAR(200)
+  * performed_at : TIMESTAMP
+}
+entity "Результат (версия)" as Result {
+  * id : UUID <<PK>>
+  --
+  * study_id : UUID <<FK>>
+  * version : INTEGER
+  * status : VARCHAR(20)
+  * is_corrected : BOOLEAN
+  * file_ref : VARCHAR(512)
+  * published_at : TIMESTAMP
+}
+entity "Уведомление" as Notification {
+  * id : UUID <<PK>>
+  --
+  * result_id : UUID <<FK, UK>>
+  * status : VARCHAR(20)
+  confirmed_at : TIMESTAMP
+}
+
+Patient ||-right-o{ Study
+Study ||-down-o{ Result
+Result ||-left-|| Notification
+
+legend bottom
+  PK — первичный ключ; FK — внешний ключ; UK — уникальное значение
+  * — обязательное поле; confirmed_at может быть NULL
+  || — один; o{ — ноль или много
+  UNIQUE (study_id, version); актуальна версия с максимальным номером.
+endlegend
+@enduml
