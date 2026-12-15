@@ -17,4 +17,6 @@
 | [Как работает сервис](docs/design.md) | Сохранение файла, права доступа и обработка ошибок |
 | [Приемка](docs/acceptance.md) | Три проверки публикации результата |
 
-[Бланк общего анализа крови](materials/demo/result-1.pdf) · [Материалы ОМ1 и ОМ2](materials/HLT-03.md)
+[Бланк общего анализа крови](materials/demo/result-1.pdf)
+
+**ОМ1 и ОМ2** · [Открыть со схемами](materials/HLT-03.md) · [Исходный Markdown](materials/HLT-03-original.md?raw=1)
