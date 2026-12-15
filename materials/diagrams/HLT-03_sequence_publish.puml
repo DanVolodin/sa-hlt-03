@@ -1,0 +1,49 @@
+@startuml HLT-03_sequence_publish
+skinparam dpi 140
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 250
+hide footbox
+title HLT-03 · Публикация результата исследования
+
+actor "Лаборатория / врач" as Source
+actor "Оператор" as Operator
+participant "Единое\nвеб-приложение" as App
+database "База данных" as DB
+collections "Хранилище\nдокументов" as Files
+participant "SMS-провайдер" as SMS
+actor "Пациент" as Patient
+
+Source -> Operator : [manual] Передать бумажный результат\nФИО, дата рождения, исследование
+Operator -> Operator : [manual] Сканировать документ\nPDF / JPEG / PNG
+Operator -> App : [sync · web] Загрузить результат\npatient_id, study_id, статус,\nпризнак исправления, файл
+App -> DB : [sync] Проверить пациента\nи исследование: patient_id, study_id
+DB --> App : [sync] Результат проверки, телефон
+break Пациент или исследование не определены однозначно
+  App --> Operator : [sync] Публикация остановлена:\nуточнить карточку в рабочее время
+end
+App -> Files : [sync] Сохранить документ\nфайл PDF / JPEG / PNG
+Files --> App : [sync] Ссылка на файл в хранилище
+App -> DB : [sync] Сохранить версию результата\nstudy_id, номер версии, статус,\nпризнак исправления, file_ref, published_at;\nсоздать уведомление PENDING
+DB --> App : [sync] result_id, notification_id
+App --> Operator : [sync] Результат опубликован\nи доступен пациенту
+
+== Уведомление после публикации ==
+loop Фоновая отправка до принятия запроса
+  App -> SMS : [sync] Отправить SMS\nnotification_id, телефон, «готов / исправлен»,\nадрес веб-сервиса
+  alt Запрос принят
+    SMS --> App : [sync] Принято: notification_id
+  else Временная ошибка
+    SMS --> App : [sync] Ошибка отправки
+    App -> App : [sync · внутренний вызов] Запланировать повтор\nnotification_id
+  end
+end
+SMS ->> Patient : [async · SMS] Результат готов / исправлен,\nдоступен в веб-сервисе
+SMS ->> App : [async · callback] notification_id,\nстатус доставки
+App -> DB : [sync] Обновить уведомление\nnotification_id, status, confirmed_at
+Patient -> App : [sync · web] Открыть свой результат\nresult_id, сессия пациента
+App --> Patient : [sync] Актуальный документ,\nстатус и признак исправления
+@enduml
