@@ -156,7 +156,7 @@
 
 ## 6. Контекстная схема
 
-![Контекстная схема HLT-03 — веб-сервис результатов анализов](/Users/daniilvolodin/Documents/studies/cu_masters/system_analysis/sem_case/diagrams/HLT-03_context.png)
+![Контекстная схема HLT-03 — веб-сервис результатов анализов](diagrams/HLT-03_context.png)
 
 ## 7. ОМ2. Варианты решения
 
@@ -166,11 +166,11 @@
 
 Загрузка, доступ к результатам и уведомления разделены на модули внутри одного приложения.
 
-![C2 — модульный монолит](/Users/daniilvolodin/Documents/studies/cu_masters/system_analysis/sem_case/diagrams/HLT-03_containers_a_2269e417f7.png)
+![C2 — модульный монолит](diagrams/HLT-03_containers_a.png)
 
 ### Вариант Б. Разделение загрузки и доступа
 
-![C2 — отдельные приложения загрузки и доступа](/Users/daniilvolodin/Documents/studies/cu_masters/system_analysis/sem_case/diagrams/HLT-03_containers_b_1b3e4c4f25.png)
+![C2 — отдельные приложения загрузки и доступа](diagrams/HLT-03_containers_b.png)
 
 | Вариант | Плюсы | Минусы |
 | --- | --- | --- |
@@ -183,8 +183,8 @@
 
 От получения документа оператором до публикации, уведомления и открытия результата пациентом. Пациент получает документ без обращения в клинику за бумажной копией — это поддерживает BR-01 и BR-02.
 
-![Sequence — публикация результата](/Users/daniilvolodin/Documents/studies/cu_masters/system_analysis/sem_case/diagrams/HLT-03_sequence_publish_9c87b778ca.png)
+![Sequence — публикация результата](diagrams/HLT-03_sequence_publish.png)
 
 ## 9. ERD ключевого процесса
 
-![ERD — публикация результатов](/Users/daniilvolodin/Documents/studies/cu_masters/system_analysis/sem_case/diagrams/HLT-03_erd.png)
+![ERD — публикация результатов](diagrams/HLT-03_erd.png)
