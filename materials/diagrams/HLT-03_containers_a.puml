@@ -1,0 +1,41 @@
+@startuml HLT-03_containers_a
+!include <C4/C4_Component>
+LAYOUT_TOP_DOWN()
+skinparam dpi 140
+skinparam defaultFontName SansSerif
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam nodesep 45
+skinparam ranksep 45
+title HLT-03 · C2 · Вариант А (выбран)\nМодульный монолит
+
+Person(operator, "Оператор клиники", "Загружает и исправляет результаты")
+Person(patient, "Пациент", "Смотрит результаты и управляет ссылками")
+Person_Ext(recipient, "Получатель ссылки", "Врач или сотрудник страховой")
+System_Boundary(system, "Веб-сервис результатов анализов") {
+  Container_Boundary(app, "Единое веб-приложение · общий процесс и выпуск") {
+    Component(upload, "Загрузка", "Модуль", "Интерфейс оператора.\nПроверка, публикация и исправления.")
+    Component(access, "Доступ", "Модуль", "Просмотр результатов.\nСоздание и отзыв ссылок.")
+    Component(notifications, "Уведомления", "Модуль", "Фоновая отправка SMS\nи статусы доставки.")
+  }
+  ContainerDb(db, "База данных", "Реляционная БД", "Данные сервиса")
+  ContainerDb(files, "Хранилище документов", "Файловое хранилище", "Документы пациентов")
+}
+System_Ext(sms, "SMS-провайдер", "Доставка уведомлений пациенту")
+
+Rel_D(operator, upload, "Загружает результат\nили исправление", "sync")
+Rel_D(patient, access, "Смотрит результаты;\nсоздает и отключает ссылки", "sync")
+Rel_D(recipient, access, "Смотрит результат\nпо ссылке пациента", "sync")
+Rel_D(upload, notifications, "Планирует уведомление", "sync · внутренний вызов")
+Rel_D(upload, db, "Проверяет пациента;\nсохраняет результат", "sync")
+Rel_D(upload, files, "Сохраняет документ", "sync")
+Rel_D(access, db, "Читает результаты;\nуправляет ссылками", "sync")
+Rel_D(access, files, "Читает документ", "sync")
+Rel_D(notifications, db, "Сохраняет статусы SMS", "sync")
+Rel_L(notifications, sms, "Запрашивает отправку", "sync")
+Rel_R(sms, notifications, "Подтверждает доставку", "async")
+Lay_R(operator, patient)
+Lay_R(patient, recipient)
+Lay_R(upload, access)
+Lay_R(db, files)
+@enduml

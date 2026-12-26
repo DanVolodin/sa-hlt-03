@@ -1,0 +1,40 @@
+@startuml HLT-03_context
+!include <C4/C4_Context>
+
+' Render locally with PlantUML and its bundled C4 standard library.
+' C4 Context: one software system, its users and external software systems.
+' Links are shared manually by the patient; chat and email are not integrations.
+
+LAYOUT_TOP_DOWN()
+skinparam dpi 150
+skinparam defaultFontName SansSerif
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam nodesep 60
+skinparam ranksep 55
+
+title HLT-03 — Результаты анализов\nC4 Context · Веб-версия для одной клиники
+
+Person(patient, "Пациент", "Получает результаты\nи делится ссылками")
+Person(operator, "Оператор клиники", "Публикует документы\nи исправления")
+
+System(results, "Веб-сервис результатов анализов", "Результаты и их актуальные версии.\nДоступ по ссылкам с TTL и отзывом.")
+
+Person_Ext(doctor, "Врач", "Изучает результаты пациента")
+Person_Ext(insurer, "Сотрудник страховой", "Рассматривает обращение пациента")
+System_Ext(sms, "SMS-провайдер", "Отправляет SMS пациентам\nи подтверждает доставку")
+
+Rel_R(patient, results, "Смотрит результаты;\nсоздает и отключает ссылки", "sync · веб-интерфейс")
+Rel_R(operator, results, "Загружает сканы и PDF;\nпубликует исправления", "sync · веб-интерфейс")
+Rel_L(doctor, results, "Открывает результаты\nпо ссылке пациента", "sync · веб-интерфейс")
+Rel_L(insurer, results, "Открывает результаты\nпо ссылке пациента", "sync · веб-интерфейс")
+Rel_D(results, sms, "Запрашивает отправку SMS", "sync · прием запроса")
+Rel_U(sms, results, "Сообщает статус доставки", "async · callback")
+Rel_L(sms, patient, "Уведомляет о готовности\nили исправлении", "async · SMS")
+
+Lay_D(patient, operator)
+Lay_D(doctor, insurer)
+
+footer manual: бумажный результат поступает оператору; пациент передает ссылку врачу или страховой через чат или почту.
+
+@enduml
